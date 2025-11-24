@@ -2,40 +2,44 @@ package battle;
 
 import droids.Droid;
 import util.BattleLogger;
+import arena.Arena;
 import java.util.Random;
 
 public class Battle {
-    private final Droid d1;
-    private final Droid d2;
-    private final BattleLogger logger;
+    protected Droid a;
+    protected Droid b;
+    protected BattleLogger logger;
+    protected Arena arena;
+    protected Random rand = new Random();
 
-    public Battle(Droid d1, Droid d2, BattleLogger logger) {
-        this.d1 = d1;
-        this.d2 = d2;
-        this.logger = logger;
+    public Battle(Droid a, Droid b, BattleLogger logger, Arena arena) {
+        this.a = a; this.b = b; this.logger = logger; this.arena = arena;
     }
 
     public void start() {
-        System.out.println("\nБІЙ 1 НА 1: " + d1.getName() + " VS " + d2.getName());
-        logger.log("БІЙ: " + d1.getName() + " VS " + d2.getName());
+        System.out.println("=== Бій 1 на 1: " + a.getName() + " vs " + b.getName() + " на аренi: " + arena.getName() + " ===");
+        logger.log("Бій 1v1: " + a.getName() + " vs " + b.getName() + " | Arena: " + arena.getName());
 
-        Random rand = new Random();
-        Droid attacker = rand.nextBoolean() ? d1 : d2;
-        Droid defender = attacker == d1 ? d2 : d1;
+        Droid attacker = rand.nextBoolean() ? a : b;
+        Droid defender = attacker == a ? b : a;
+        while (a.isAlive() && b.isAlive()) {
+// arena periodic effect
+            if (arena.getPeriodicDamage() > 0) {
+                a.takeDamage(arena.getPeriodicDamage());
+                b.takeDamage(arena.getPeriodicDamage());
+                System.out.println("Арена завдає " + arena.getPeriodicDamage() + " шкоди обом.");
+            }
 
-        while (d1.isAlive() && d2.isAlive()) {
+// attacker attacks
             attacker.attack(defender);
-            logger.log(attacker.getName() + " атакує " + defender.getName() + ". HP: " + defender.getHealth());
+            logger.log(attacker.getName() + " атакує " + defender.getName() + " HP: " + defender.getHealth());
             if (!defender.isAlive()) break;
 
-            // міняємось ролями
-            Droid temp = attacker;
-            attacker = defender;
-            defender = temp;
+// swap
+            Droid t = attacker; attacker = defender; defender = t;
         }
-
-        Droid winner = d1.isAlive() ? d1 : d2;
-        System.out.println("\nПереможець: " + winner.getName() + "!");
+        Droid winner = a.isAlive() ? a : b;
+        System.out.println("Переможець: " + winner.getName());
         logger.log("Переможець: " + winner.getName());
     }
 }

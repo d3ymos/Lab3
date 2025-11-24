@@ -1,36 +1,32 @@
 package util;
 
+
 import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
+
 
 public class BattleLogger {
     private final List<String> logs = new ArrayList<>();
     private final String fileName = "battle_log.txt";
 
-    public void log(String text) {
-        logs.add(text);
+
+    public void log(String s) { logs.add(s); System.out.println("[LOG] " + s); }
+
+
+    public void save() {
+        try (PrintWriter w = new PrintWriter(new FileWriter(fileName))) {
+            for (String l : logs) w.println(l);
+            System.out.println("Бій збережено у " + fileName);
+        } catch (IOException e) { e.printStackTrace(); }
     }
 
-    public void saveToFile() {
-        try (PrintWriter writer = new PrintWriter(new FileWriter(fileName))) {
-            for (String line : logs) writer.println(line);
-            System.out.println("Бій записано у файл: " + fileName);
-        } catch (IOException e) {
-            System.out.println("Помилка при записі: " + e.getMessage());
-        }
-    }
 
-    public void replayFromFile() {
-        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
-            System.out.println("\n=== ВІДТВОРЕННЯ БОЮ ===");
+    public void replay() {
+        try (BufferedReader r = new BufferedReader(new FileReader(fileName))) {
             String line;
-            while ((line = reader.readLine()) != null) {
-                System.out.println(line);
-            }
-            System.out.println("========================");
-        } catch (IOException e) {
-            System.out.println("Помилка читання файлу: " + e.getMessage());
-        }
+            System.out.println("=== ВІДТВОРЕННЯ БОЮ ===");
+            while ((line = r.readLine()) != null) System.out.println(line);
+        } catch (IOException e) { System.out.println("Немає файлу збереження."); }
     }
 }
